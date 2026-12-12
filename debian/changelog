@@ -1,4 +1,4 @@
-flake-sni-server (1.0.0-flake1) unstable; urgency=medium
+flake-sni-server (1.0.0-flake2) unstable; urgency=medium
 
   * Migrated to Bazel build.
 
