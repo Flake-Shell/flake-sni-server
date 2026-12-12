@@ -1,7 +1,7 @@
-Source: gxde-sni-server
-Section: kde
+Source: flake-sni-server
+Section: flakeshell
 Priority: optional
-Maintainer: CharOfString <markus_verify@126.com>
+Maintainer: CharOfString <root@charofstring.cc>
 # Also needs a recent bazel on PATH: see debian/rules.
 Build-Depends:
  build-essential,
@@ -14,12 +14,12 @@ Build-Depends:
  qt6-base-dev (>= 6.7.0),
  qt6-base-dev-tools (>= 6.7.0),
 Standards-Version: 4.7.0
-Homepage: https://gitee.com/GXDE-OS/gxde-sni-server
+Homepage: https://github.com/Flake-Shell/flake-sni-server
 Rules-Requires-Root: no
 
-Package: gxde-sni-server
+Package: flake-sni-server
 Architecture: any
 Depends:
  ${misc:Depends},
  ${shlibs:Depends},
-Description: GXDE StatusNotifierItem server for wayland.
+Description: FlakeShell StatusNotifierItem server for wayland.

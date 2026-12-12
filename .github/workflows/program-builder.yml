@@ -25,10 +25,14 @@ jobs:
   prepare:
     name: Version and changelog
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       pkgver: ${{ steps.version.outputs.pkgver }}
       pkgrel: ${{ steps.version.outputs.pkgrel }}
       commits: ${{ steps.commits.outputs.commits }}
+      changes: ${{ steps.changelog.outputs.changes }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -52,7 +56,16 @@ jobs:
           echo "pkgrel=$pkgrel" >> "$GITHUB_OUTPUT"
           echo "Version: $pkgver-$pkgrel"
 
-      # Commit subjects since the previous tag, one per line.
+      # For the release notes. It compares the two highest version tags.
+      - name: Create changelog text
+        id: changelog
+        if: github.ref_type == 'tag'
+        uses: loopwerk/tag-changelog@v1
+        with:
+          token: ${{ github.token }}
+          exclude_types: bump
+
+      # For debian/changelog: commit subjects since the previous tag, one per line.
       - name: Collect commits
         id: commits
         run: |
@@ -132,6 +145,7 @@ jobs:
       - name: Check that the package installs
         run: |
           apt-get install -y --no-install-recommends ./dist/*.deb
+          test -x /usr/bin/flake-sni-server
           if ldd /usr/bin/flake-sni-server | grep 'not found'; then exit 1; fi
 
       - uses: actions/upload-artifact@v7
@@ -192,6 +206,7 @@ jobs:
       - name: Check that the package installs
         run: |
           pacman -U --noconfirm dist/*.pkg.tar.*
+          test -x /usr/bin/flake-sni-server
           if ldd /usr/bin/flake-sni-server | grep 'not found'; then exit 1; fi
 
       - uses: actions/upload-artifact@v7
@@ -216,22 +231,10 @@ jobs:
 
       - name: Write release notes
         env:
-          COMMITS: ${{ needs.prepare.outputs.commits }}
+          CHANGES: ${{ needs.prepare.outputs.changes }}
         run: |
-          # section TITLE REGEX: lists the matching commits, and drops them from $rest.
-          rest=$COMMITS
-          section() {
-            local matched
-            matched=$(grep -iE "$2" <<< "$rest" || true)
-            rest=$(grep -ivE "$2" <<< "$rest" || true)
-            [[ -z $matched ]] || printf '### %s\n\n%s\n\n' "$1" "$(sed 's/^/- /' <<< "$matched")"
-          }
           {
-            echo "## Changelog ・ 更新日志"
-            echo
-            section "Features ・ 新增" '^((feat|add)(\([^)]*\))?!?:|新增)'
-            section "Fixes ・ 修复" '^(fix(\([^)]*\))?!?:|修复)'
-            section "Other changes ・ 其他变更" '.'
+            printf '%s\n\n' "$CHANGES"
             echo "## Packages ・ 安装包"
             echo
             echo "| System ・ 系统 | amd64 / x86_64 | arm64 / aarch64 |"
@@ -242,11 +245,17 @@ jobs:
           } > notes.md
           tee -a "$GITHUB_STEP_SUMMARY" < notes.md
 
-      - name: Create the release
+      # A release that is already there gets the files, and the notes if it has none.
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          if body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body 2> /dev/null); then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            [[ -n $body ]] || gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
