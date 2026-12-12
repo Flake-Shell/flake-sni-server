@@ -1,3 +1,9 @@
+flake-sni-server (1.0.0-flake4) unstable; urgency=medium
+
+  * Fixed Debian building.
+
+ -- CharOfString <root@charofstring.cc>  Sat, 12 Dec 2026 10:59:28 -0600
+
 flake-sni-server (1.0.0-flake3) unstable; urgency=medium
 
   * Now release text are auto-created.
