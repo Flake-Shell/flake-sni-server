@@ -1,23 +1,19 @@
 # Maintainer: CharOfString <root@charofstring.cc>
-pkgname=gxde-sni-server
+pkgname=flake-sni-server
 pkgver=1.0.0
-pkgrel=1
-pkgdesc='StatusNotifierItem server for GXDE'
+pkgrel=2
+pkgdesc='StatusNotifierItem server for flake shell'
 arch=('x86_64' 'aarch64')
-url="https://github.com/GXDE-OS/gxde-sni-server"
+url="https://github.com/Flake-Shell/flake-sni-server"
 license=('GPL-3.0-or-later')
 depends=('qt6-base' 'kcoreaddons' 'kcrash' 'kdbusaddons' 'kstatusnotifieritem'
          'libgcc' 'libstdc++' 'glibc')
 makedepends=('git' 'pkgconf')
 makedepends_x86_64=('bazel')
-provides=("gxde-sni-server-git=$pkgver")
-conflicts=('gxde-sni-server-git')
-replaces=('gxde-sni-server-git')
 options=('!debug')
 source=()
 sha512sums=()
 
-# 直接使用 PKGBUILD 所在的 git 仓库作为源码 ・ Build from the git checkout this PKGBUILD lives in.
 _srcroot() {
   git -C "$startdir" rev-parse --show-toplevel
 }

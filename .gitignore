@@ -938,3 +938,8 @@ Temporary Items
 # ---> Bazel
 /bazel-*
 /user.bazelrc
+
+# ---> Packaging
+# Archlinux
+arch/*
+!arch/PKGBUILD

@@ -18,7 +18,7 @@ Please note that this shim only supports Wayland. Original code has been modifie
 
 ```bash
 # Build
-$ bazel build --config=release //:gxde-sni-server
+$ bazel build --config=release //:flake-sni-server
 
 # Install (default prefix: /usr/local)
 $ bazel run --config=release //:install -- --prefix=/usr --destdir=/path/to/stage

@@ -17,7 +17,7 @@
 
 ```bash
 # 构建
-$ bazel build --config=release //:gxde-sni-server
+$ bazel build --config=release //:flake-sni-server
 
 # 安装（默认 prefix 为 /usr/local）
 $ bazel run --config=release //:install -- --prefix=/usr --destdir=/path/to/stage

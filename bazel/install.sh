@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs gxde-sni-server from a Bazel build. Run it through Bazel:
+# Installs flake-sni-server from a Bazel build. Run it through Bazel:
 #
 #   bazel run --config=release //:install -- [options]
 #   bazel build --config=release //:install && sudo bazel-bin/install [options]
@@ -23,7 +23,7 @@ done
 # `bazel run` starts us inside the runfiles tree; bazel-bin/install does not.
 runfiles="${RUNFILES_DIR:-$0.runfiles}"
 src="$runfiles/_main"
-if [[ ! -x "$src/gxde-sni-server" ]]; then
+if [[ ! -x "$src/flake-sni-server" ]]; then
   echo "install: no build found in $src; run this through Bazel (see above)" >&2
   exit 1
 fi
@@ -39,6 +39,6 @@ resolve() {
 destdir="$(resolve "$destdir")"
 root="$destdir$prefix"
 
-install -Dm755 "$src/gxde-sni-server" "$root/bin/gxde-sni-server"
+install -Dm755 "$src/flake-sni-server" "$root/bin/flake-sni-server"
 
-echo "Installed gxde-sni-server to $root"
+echo "Installed flake-sni-server to $root"

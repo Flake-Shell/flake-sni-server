@@ -1,7 +1,7 @@
 # flake-sni-server
 #
-#   bazel build --config=release //:gxde-sni-server   # build the daemon
-#   bazel run //:gxde-sni-server                      # run it from the tree
+#   bazel build --config=release //:flake-sni-server   # build the daemon
+#   bazel run //:flake-sni-server                      # run it from the tree
 #   bazel run --config=release //:install -- --prefix=/usr --destdir=DIR
 #
 # Qt 6 (>= 6.7) and KF6 (>= 6.10) come from the system; see bazel/system_libs.bzl.
@@ -13,8 +13,11 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("//bazel:qt.bzl", "qt_dbus_adaptor", "qt_dbus_interface", "qt_moc")
 
 _WORKSPACE_VERSION_MAJOR = 6
+
 _WORKSPACE_VERSION_MINOR = 3
+
 _WORKSPACE_VERSION_PATCH = 4
+
 _WORKSPACE_VERSION_STRING = "{}.{}.{}".format(
     _WORKSPACE_VERSION_MAJOR,
     _WORKSPACE_VERSION_MINOR,
@@ -83,9 +86,9 @@ _WATCHER_ADAPTOR = qt_dbus_adaptor(
 # D-Bus interface: StatusNotifierItem (used to validate registered items)
 _ITEM_INTERFACE = qt_dbus_interface(
     name = "statusnotifieritem_interface",
+    include = "systemtraytypedefs.h",
     basename = "statusnotifieritem_interface",
     classname = "OrgKdeStatusNotifierItemInterface",
-    include = "systemtraytypedefs.h",
     no_namespace = False,
     xml = "@system_libs//:dbus_interfaces/kf6_org.kde.StatusNotifierItem.xml",
 )
@@ -93,12 +96,12 @@ _ITEM_INTERFACE = qt_dbus_interface(
 # Generated moc sources are #included directly at the bottom of their .cpp files.
 _MOC_SRCS = qt_moc(
     name = "sni_server",
-    defines = _KDE_DEFINES,
     hdrs = [
         "src/statusnotifierwatcher/statusnotifierwatcher.h",
         _WATCHER_ADAPTOR.header,
         _ITEM_INTERFACE.header,
     ],
+    defines = _KDE_DEFINES,
     out_dir = "",
 )
 
@@ -126,7 +129,7 @@ cc_library(
 )
 
 cc_binary(
-    name = "gxde-sni-server",
+    name = "flake-sni-server",
     srcs = [
         "src/main.cpp",
         ":config_workspace_h",
@@ -145,12 +148,12 @@ cc_binary(
 
 # ---------- Installation ----------
 
-# Copies gxde-sni-server into a prefix:
+# Copies flake-sni-server into a prefix:
 #   bazel run --config=release //:install -- [--prefix=/usr/local] [--destdir=DIR]
 # or, to install as root without running Bazel as root:
 #   bazel build --config=release //:install && sudo bazel-bin/install
 sh_binary(
     name = "install",
     srcs = ["//bazel:install.sh"],
-    data = [":gxde-sni-server"],
+    data = [":flake-sni-server"],
 )
