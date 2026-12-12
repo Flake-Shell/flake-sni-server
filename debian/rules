@@ -17,7 +17,7 @@ override_dh_auto_build:
 override_dh_auto_test:
 
 override_dh_auto_install:
-	$(BAZEL) run $(BAZEL_FLAGS) //:install -- --prefix=/usr --destdir=$(CURDIR)/debian/gxde-sni-server
+	$(BAZEL) run $(BAZEL_FLAGS) //:install -- --prefix=/usr --destdir=$(CURDIR)/debian/flake-sni-server
 
 override_dh_auto_clean:
 	rm -f bazel-bin bazel-out bazel-testlogs bazel-flake-sni-server bazel-gxde-sni-server
