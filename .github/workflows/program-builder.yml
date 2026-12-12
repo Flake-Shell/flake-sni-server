@@ -163,7 +163,10 @@ jobs:
       # git comes before the checkout: the PKGBUILD needs a real git checkout.
       # Bazelisk provides bazel; Arch Linux ARM has no bazel package.
       - name: Install build tools
-        run: pacman -Syu --noconfirm --needed git bazelisk
+        run: |
+          # Docker on the ARM runners does not let pacman set up its download sandbox.
+          sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git bazelisk
 
       - uses: actions/checkout@v7
 
