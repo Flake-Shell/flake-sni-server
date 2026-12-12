@@ -2,10 +2,22 @@
 
 export DH_VERBOSE=1
 
+# Built with Bazel: put bazel (or Bazelisk) on PATH first.
+BAZEL ?= bazel
+BAZEL_FLAGS = --config=release
+
 %:
-	dh $@ --buildsystem=cmake
+	dh $@
 
 override_dh_auto_configure:
-	dh_auto_configure -- \
-		-DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_INSTALL_PREFIX=/usr
+
+override_dh_auto_build:
+	$(BAZEL) build $(BAZEL_FLAGS) //:install
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	$(BAZEL) run $(BAZEL_FLAGS) //:install -- --prefix=/usr --destdir=$(CURDIR)/debian/gxde-sni-server
+
+override_dh_auto_clean:
+	rm -f bazel-bin bazel-out bazel-testlogs bazel-flake-sni-server bazel-gxde-sni-server

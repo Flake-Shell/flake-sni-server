@@ -1,41 +1,37 @@
-# GXDE SNI Server
+# Flake SNI Server
 
-## Introduction | 介绍
+## Introduction
 
-This is GXDE SNI Server, its source code is adapted from Plasma workspace v6.3.4, commit id `c46ef35d7976e3d70eca56e506469cd132493a14`. This software provides `StatusNotifierWatcher` support that provide the tray icons.
-
-
-
-这是GXDE SNI Server，基于Plasma workspace v6.3.4，Commit ID`c46ef35d7976e3d70eca56e506469cd132493a14`。本程序提供`StatusNotifierWatcher` 支持以让托盘图标工作。
+This is Flake SNI Server, its source code is adapted from Plasma workspace v6.3.4, commit id `c46ef35d7976e3d70eca56e506469cd132493a14`. This software provides `StatusNotifierWatcher` support that provide the tray icons.
 
 
 
-## Note | 一些笔记
+## Note
 
-Please note that this shim only supports Wayland because `deepin-daemon` handles SNI server correctly under X11.
-
-
-
-请注意本程序仅支持Wayland会话，因为在X11上`deepin-daemon`能正常工作，不需要干预。
+Please note that this shim only supports Wayland. Original code has been modified so the this package is no longer depending on `KDED`.
 
 
 
-Original code has been modified so the this package is no longer depending on `KDED`.
+## Compiling
 
+### Bazel
 
+```bash
+# Build
+$ bazel build --config=release //:gxde-sni-server
 
-原Plasma Workspace的代码已被修改，移除了对`KDED`的依赖。
+# Install (default prefix: /usr/local)
+$ bazel run --config=release //:install -- --prefix=/usr --destdir=/path/to/stage
+```
 
+### Debian Package
 
-
-## Compiling | 编译
-
-```bash 
-# Generate package · 生成DEB包
+```bash
+# Generate package
 $ chmod a+x ./build-deb
 $ ./build-deb -d
 
-# Cleanup when you copied away the artifacts · 备份好DEB包后执行清理
+# Cleanup when you copied away the artifacts
 $ ./build-deb -c
 ```
 
@@ -43,17 +39,13 @@ $ ./build-deb -c
 
 
 
-## Original README | 原版README
+## Original README
 
 Original README could be found [here](./README.original.md).
 
 
 
-原版README可以在[这里](./README.original.md)找到。
-
-
-
-## Copying | 许可证
+## Copying
 
 Copyright (C) 2026 CharOfString
 

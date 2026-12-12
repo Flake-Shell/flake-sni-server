@@ -1,0 +1,16 @@
+"""flake-sni-server: StatusNotifierWatcher daemon for Wayland."""
+
+module(
+    name = "flake_sni_server",
+    version = "1.0.0",
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+bazel_dep(name = "bazel_skylib", version = "1.8.2")
+bazel_dep(name = "platforms", version = "1.0.0")
+
+# Qt 6 and KF6 libraries, tools, and D-Bus interface XMLs from the system.
+system_libs = use_repo_rule("//bazel:system_libs.bzl", "system_libs")
+
+system_libs(name = "system_libs")

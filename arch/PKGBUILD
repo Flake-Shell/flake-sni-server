@@ -8,10 +8,12 @@ url="https://github.com/GXDE-OS/gxde-sni-server"
 license=('GPL-3.0-or-later')
 depends=('qt6-base' 'kcoreaddons' 'kcrash' 'kdbusaddons' 'kstatusnotifieritem'
          'libgcc' 'libstdc++' 'glibc')
-makedepends=('git' 'cmake' 'ninja' 'extra-cmake-modules')
+makedepends=('git' 'pkgconf')
+makedepends_x86_64=('bazel')
 provides=("gxde-sni-server-git=$pkgver")
 conflicts=('gxde-sni-server-git')
 replaces=('gxde-sni-server-git')
+options=('!debug')
 source=()
 sha512sums=()
 
@@ -21,12 +23,11 @@ _srcroot() {
 }
 
 build() {
-  cmake -B build -S "$(_srcroot)" -GNinja \
-    -DCMAKE_BUILD_TYPE=None \
-    -DCMAKE_INSTALL_PREFIX=/usr
-  ninja -C build
+  cd "$(_srcroot)"
+  bazel build --config=release //:install
 }
 
 package() {
-  DESTDIR="$pkgdir" ninja -C build install
+  cd "$(_srcroot)"
+  bazel run --config=release //:install -- --prefix=/usr --destdir="$pkgdir"
 }

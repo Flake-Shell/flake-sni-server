@@ -76,11 +76,11 @@ check_toolchains() {
     local missing_tools=()
 
     is_toolchain_exists "dpkg-buildpackage" || missing_tools+=("dpkg-dev")
-    is_toolchain_exists "cmake"             || missing_tools+=("cmake")
+    is_toolchain_exists "bazel"             || missing_tools+=("bazel")
 
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         echo "缺少以下必要工具链: ${missing_tools[*]}"
-        echo "可以尝试运行 sudo apt install ${missing_tools[*]}"
+        echo "请先尝试通过sudo apt install ${missing_tools[*]}安装缺失的工具链（Debian/Ubuntu 需自行安装 bazel 或 bazelisk 到 PATH）"
         exit 1
     fi
     echo "必要工具链检查通过！"
@@ -91,7 +91,7 @@ auto_install_deps() {
         echo "准备安装构建依赖，请稍候..."
         cd "$PROJ_ROOT" || exit 1
 
-        sudo apt install -y build-essential devscripts debhelper cmake pkg-config
+        sudo apt install -y build-essential devscripts debhelper pkg-config
 
         if command -v mk-build-deps &> /dev/null; then
             echo "使用 mk-build-deps 安装依赖..."
@@ -114,7 +114,8 @@ exec_clean() {
     rm -f  debian/*.substvars
     rm -f  debian/debhelper-build-stamp
     rm -rf debian/tmp/
-    rm -rf obj-*-linux-gnu/
+    rm -rf debian/gxde-sni-server/
+    rm -f  bazel-bin bazel-out bazel-testlogs bazel-flake-sni-server bazel-gxde-sni-server
 
     rm -f "$PROJ_ROOT"/../gxde-sni-server_*.deb
     rm -f "$PROJ_ROOT"/../gxde-sni-server_*.buildinfo
