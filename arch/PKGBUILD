@@ -1,7 +1,7 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 pkgname=flake-sni-server
 pkgver=1.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc='StatusNotifierItem server for flake shell'
 arch=('x86_64' 'aarch64')
 url="https://github.com/Flake-Shell/flake-sni-server"
