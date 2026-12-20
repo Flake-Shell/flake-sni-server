@@ -26,7 +26,7 @@ work=$(mktemp -d "$dist/.package.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
 # Use the JDK installed by bazel9 instead of the Java wrapper in /usr/local/bin.
-JAVA_HOME=${JAVA_HOME:-/usr/local/openjdk21} bazel run --config=release //:install -- \
+JAVA_HOME=${JAVA_HOME:-/usr/local/openjdk21} bazel run --config=release --shell_executable="$BASH" //:install -- \
     --prefix=/usr/local --destdir="$work/stage"
 
 {
