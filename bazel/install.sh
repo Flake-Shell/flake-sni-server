@@ -39,6 +39,7 @@ resolve() {
 destdir="$(resolve "$destdir")"
 root="$destdir$prefix"
 
-install -Dm755 "$src/flake-sni-server" "$root/bin/flake-sni-server"
+mkdir -p "$root/bin"
+install -m 755 "$src/flake-sni-server" "$root/bin/flake-sni-server"
 
 echo "Installed flake-sni-server to $root"

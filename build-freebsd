@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+if [[ $(uname -s) != FreeBSD ]]; then
+    echo "Run this script on FreeBSD." >&2
+    exit 1
+fi
+
+# Match the other packages for local builds. CI overrides both from the tag.
+pkgver=${PKGVER:-$(sed -n 's/^pkgver=//p' arch/PKGBUILD)}
+pkgrel=${PKGREL:-$(sed -n 's/^pkgrel=//p' arch/PKGBUILD)}
+if [[ ! $pkgver =~ ^[0-9][0-9A-Za-z._]*$ || ! $pkgrel =~ ^[1-9][0-9]*$ ]]; then
+    echo "Invalid FreeBSD package version: $pkgver-$pkgrel (revision must be an integer)" >&2
+    exit 1
+fi
+
+name=flake-sni-server
+version=${pkgver}_${pkgrel}
+release=$(freebsd-version -u)
+dist="$PWD/dist"
+mkdir -p "$dist"
+work=$(mktemp -d "$dist/.package.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+
+# Use the JDK installed by bazel9 instead of the Java wrapper in /usr/local/bin.
+JAVA_HOME=${JAVA_HOME:-/usr/local/openjdk21} bazel run --config=release //:install -- \
+    --prefix=/usr/local --destdir="$work/stage"
+
+{
+    cat <<EOF
+name: "$name"
+version: "$version"
+origin: "deskutils/$name"
+comment: "StatusNotifierItem server for FlakeShell"
+desc: "Provides the StatusNotifierWatcher D-Bus service for FlakeShell on Wayland."
+maintainer: "root@charofstring.cc"
+www: "https://github.com/Flake-Shell/flake-sni-server"
+prefix: "/usr/local"
+categories: ["deskutils"]
+licenselogic: "single"
+licenses: ["GPLv3+"]
+deps: {
+EOF
+    for dependency in qt6-base kf6-kcoreaddons kf6-kcrash kf6-kdbusaddons; do
+        pkg query '  "%n": { origin: "%o", version: "%v" }' "$dependency"
+    done
+    echo '}'
+} > "$work/+MANIFEST"
+
+printf '%s\n' '@owner root' '@group wheel' 'bin/flake-sni-server' > "$work/plist"
+pkg create -m "$work" -r "$work/stage" -p "$work/plist" -o "$work"
+
+mv -- "$work/$name-$version.pkg" "$dist/$name-$version-freebsd${release%%.*}-$(uname -m).pkg"

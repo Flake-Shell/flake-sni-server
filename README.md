@@ -39,6 +39,23 @@ $ ./build-deb -c
 
 
 
+### FreeBSD Package
+
+On FreeBSD 15 (amd64), install the build dependencies from the `latest` package repository and build from the repository checkout.
+
+```sh
+# As root
+pkg install bazel9 bash pkgconf qt6-base kf6-kcoreaddons kf6-kcrash kf6-kdbusaddons kf6-kstatusnotifieritem
+
+# Build the .pkg in dist/
+./build-freebsd
+
+# Install the generated package as root
+pkg install ./dist/flake-sni-server-*-freebsd15-$(uname -m).pkg
+```
+
+Run `./update-pkgver` to sync the local Arch and FreeBSD package versions with `debian/changelog`. The FreeBSD package uses an integer revision, for example `1.0.0_4`.
+
 ## Original README
 
 Original README could be found [here](./README.original.md).

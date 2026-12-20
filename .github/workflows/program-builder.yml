@@ -215,9 +215,46 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  freebsd:
+    name: FreeBSD 15 (amd64)
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and check the FreeBSD package
+        uses: vmactions/freebsd-vm@v1
+        env:
+          PKGVER: ${{ needs.prepare.outputs.pkgver }}
+          PKGREL: ${{ needs.prepare.outputs.pkgrel }}
+        with:
+          release: "15.1"
+          mem: 4096
+          sync: rsync
+          envs: PKGVER PKGREL
+          prepare: |
+            set -e
+            mkdir -p /usr/local/etc/pkg/repos
+            echo 'FreeBSD-ports: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/flake-build.conf
+            pkg install -y -r FreeBSD-ports bazel9 bash pkgconf qt6-base kf6-kcoreaddons kf6-kcrash kf6-kdbusaddons kf6-kstatusnotifieritem
+          run: |
+            set -e
+            ./build-freebsd
+            pkg add dist/*.pkg
+            pkg check -d flake-sni-server
+            pkg check -s flake-sni-server
+            env -u XDG_SESSION_TYPE /usr/local/bin/flake-sni-server
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-freebsd15-amd64
+          path: dist/*.pkg
+          if-no-files-found: error
+
   release:
     name: Create release
-    needs: [prepare, deb, arch]
+    needs: [prepare, deb, arch, freebsd]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -242,6 +279,7 @@ jobs:
             echo "| Arch Linux | \`*-x86_64.pkg.tar.*\` | \`*-aarch64.pkg.tar.*\` |"
             echo "| Ubuntu 26.04 | \`*+ubuntu26.04_amd64.deb\` | \`*+ubuntu26.04_arm64.deb\` |"
             echo "| Debian 13 | \`*+deb13_amd64.deb\` | \`*+deb13_arm64.deb\` |"
+            echo "| FreeBSD 15 | \`*-freebsd15-amd64.pkg\` | — |"
           } > notes.md
           tee -a "$GITHUB_STEP_SUMMARY" < notes.md
 

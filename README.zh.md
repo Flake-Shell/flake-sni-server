@@ -38,6 +38,23 @@ $ ./build-deb -c
 
 
 
+### 生成 FreeBSD 安装包
+
+在 FreeBSD 15（amd64）上，从 `latest` 软件包仓库安装构建依赖，再在项目源码目录下打包。
+
+```sh
+# 以 root 身份安装构建依赖
+pkg install bazel9 bash pkgconf qt6-base kf6-kcoreaddons kf6-kcrash kf6-kdbusaddons kf6-kstatusnotifieritem
+
+# 在 dist/ 下生成 .pkg
+./build-freebsd
+
+# 以 root 身份安装生成的包
+pkg install ./dist/flake-sni-server-*-freebsd15-$(uname -m).pkg
+```
+
+运行 `./update-pkgver` 可将本地 Arch 和 FreeBSD 打包版本同步到 `debian/changelog` 中的版本。FreeBSD 使用整数修订号，例如 `1.0.0_4`。
+
 ## 原版README
 
 原版README可以在[这里](./README.original.md)找到。
